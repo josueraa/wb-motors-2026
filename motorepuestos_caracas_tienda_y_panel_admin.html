@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotoRepuestos Caracas | Repuestos, Lubricantes y Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-muted: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: #e2e8f0;
+      --radius-card: 16px;
+      --radius-btn: 12px;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', var(--font-sans);
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+      border-radius: var(--radius-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .surface-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-btn);
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-accent:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .pill-radius {
+      border-radius: var(--radius-btn);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-orange-500 selection:text-white">
+  <!-- Contenedor de Notificaciones Toast (sin alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Barra Superior -->
+  <header id="mainHeader" class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent); border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Marca -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brandBadge" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-sm shrink-0" style="background-color: var(--accent);">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="font-display font-bold text-base sm:text-lg leading-tight truncate">MotoRepuestos Caracas</h1>
+          <p id="headerSubtitle" class="text-xs truncate" style="color: var(--text-muted);">Repuestos, Lubricantes y Delivery Express</p>
+        </div>
+      </div>
+
+      <!-- Acciones de Navegación -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnViewStore" onclick="switchView('store')" class="px-3 py-2 text-xs sm:text-sm font-semibold pill-radius flex items-center gap-1.5 transition" style="background-color: var(--accent-soft); color: var(--accent);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span>Tienda</span>
+        </button>
+
+        <button id="btnToggleAdmin" onclick="handleAdminButtonClick()" class="px-3 py-2 text-xs sm:text-sm font-semibold pill-radius border flex items-center gap-1.5 transition" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">
+          <svg id="adminLockIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="adminBtnLabel">Admin</span>
+        </button>
+
+        <button onclick="openCart()" class="relative btn-accent px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden sm:inline">Pedido</span>
+          <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-white text-slate-900">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Promocional Superior -->
+  <div id="promoBannerBar" class="w-full text-white text-xs sm:text-sm py-2 px-4 text-center font-medium" style="background-color: var(--accent);">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+      <span id="promoBannerText">Entrega gratis en ruta Caracas (Plaza Venezuela, Sabana Grande, Centro) en compras desde $12 • Pagos en USD, Pago Móvil BCV, Zelle y Zinli</span>
+    </div>
+  </div>
+
+  <!-- VISTA PRINCIPAL DE TIENDA -->
+  <main id="storeView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <!-- Hero / Banner Visual Editable -->
+    <section id="heroSection" class="relative overflow-hidden border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle); border-radius: calc(var(--radius-card) + 4px);">
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold" style="background-color: var(--accent-soft); color: var(--accent);">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: var(--accent);"></span>
+            <span id="heroTag">Despacho rápido en Caracas • Bera, Empire, CG y 4T</span>
+          </div>
+          <h2 id="heroTitle" class="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+            Repuestos y lubricantes de moto directo a tu ruta sin perder tiempo
+          </h2>
+          <p id="heroDescription" class="text-sm sm:text-base max-w-2xl" style="color: var(--text-muted);">
+            Aceites 20W50, pastillas y bandas de freno, kits de arrastre 428H, bujías, guayas y combos listos para entrega personalizada en Caracas.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#catalogoSection" class="btn-accent px-5 py-2.5 text-sm font-semibold inline-flex items-center gap-2 shadow-sm">
+              <span>Ver Catálogo</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <div class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border" style="border-color: var(--border-subtle); color: var(--text-muted);">
+              Tasa ref. BCV: <strong id="displayBcvRate" style="color: var(--text-main);">48,50 Bs/$</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 h-56 sm:h-64 lg:h-full min-h-[240px] relative overflow-hidden" style="background-color: var(--bg-muted);">
+          <div id="heroVisualContainer" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Catálogo: Buscador y Filtros -->
+    <section id="catalogoSection" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold">Catálogo Disponible</h3>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Precios en USD • Cálculo automático en Bs. a tasa de referencia</p>
+        </div>
+
+        <!-- Buscador -->
+        <div class="relative w-full md:w-80">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="text" oninput="renderCatalog()" placeholder="Buscar aceite, SBR, Horse, bujía..." class="w-full pl-10 pr-4 py-2.5 text-sm border outline-none transition pill-radius" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-main);" />
+        </div>
+      </div>
+
+      <!-- Filtros de Categoría -->
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Grid de Productos -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <!-- Estado Vacío de Búsqueda -->
+      <div id="emptyCatalogState" class="hidden surface-card border p-10 text-center space-y-2">
+        <p class="font-semibold text-base">No encontramos repuestos con ese filtro</p>
+        <p class="text-sm" style="color: var(--text-muted);">Prueba con otra palabra clave o selecciona "Todos".</p>
+        <button onclick="resetFilters()" class="mt-2 btn-accent px-4 py-2 text-xs font-semibold">Restablecer filtros</button>
+      </div>
+    </section>
+
+    <!-- Sección Discreta de Publicación HTTPS Gratuita -->
+    <section class="surface-card border p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+            </svg>
+            <span>Publicación Web HTTPS Gratuita</span>
+          </div>
+          <h4 class="font-display font-bold text-base sm:text-lg">¿Cómo publicar esta tienda con enlace HTTPS sin costo?</h4>
+          <p class="text-xs sm:text-sm max-w-3xl" style="color: var(--text-muted);">
+            Exporta tu configuración y catálogo desde el Panel Admin (en JSON) si deseas guardar un respaldo, y sube este archivo <code class="px-1.5 py-0.5 rounded text-xs" style="background-color: var(--bg-muted);">index.html</code> gratis en <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong> o <strong>Vercel</strong> para obtener tu enlace <code class="px-1.5 py-0.5 rounded text-xs" style="background-color: var(--bg-muted);">https://</code> inmediato.
+          </p>
+        </div>
+        <button onclick="toggleHostingGuide()" class="shrink-0 px-4 py-2 text-xs font-semibold border pill-radius transition" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">
+          <span id="hostingGuideBtnText">Ver pasos rápidos</span>
+        </button>
+      </div>
+
+      <div id="hostingGuideDetails" class="hidden mt-4 pt-4 border-t grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm" style="border-color: var(--border-subtle);">
+        <div class="p-3.5 rounded-xl" style="background-color: var(--bg-muted);">
+          <p class="font-bold mb-1">1. Netlify Drop (Más rápido)</p>
+          <p style="color: var(--text-muted);">Guarda este código como <strong>index.html</strong> dentro de una carpeta y arrástrala a <em>app.netlify.com/drop</em>. Recibirás un link HTTPS al instante.</p>
+        </div>
+        <div class="p-3.5 rounded-xl" style="background-color: var(--bg-muted);">
+          <p class="font-bold mb-1">2. GitHub Pages</p>
+          <p style="color: var(--text-muted);">Crea un repositorio público en GitHub, sube tu <strong>index.html</strong> y activa <em>Settings → Pages → Deploy from branch</em> con HTTPS automático.</p>
+        </div>
+        <div class="p-3.5 rounded-xl" style="background-color: var(--bg-muted);">
+          <p class="font-bold mb-1">3. Respaldo y Sincronización</p>
+          <p style="color: var(--text-muted);">Los cambios de diseño, imágenes y stock se guardan en el navegador (<em>localStorage</em>). Exporta el JSON en Admin para respaldar o migrar.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VISTA PANEL DE ADMINISTRADOR -->
+  <section id="adminView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <div class="surface-card border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold mb-1" style="background-color: var(--accent-soft); color: var(--accent);">
+          <span>Modo Edición Activo</span>
+        </div>
+        <h2 class="font-display text-xl sm:text-2xl font-bold">Panel de Administración y Diseño</h2>
+        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Todo se guarda automáticamente en tu navegador y se refleja en vivo en la tienda.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchView('store')" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Volver a la Tienda</button>
+        <button onclick="lockAdminSession()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold border pill-radius" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">Bloquear PIN</button>
+        <button onclick="resetAllDefaults()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold border border-red-200 text-red-600 bg-red-50 pill-radius hover:bg-red-100 transition">Restaurar Fábrica</button>
+      </div>
+    </div>
+
+    <!-- Pestañas del Panel Admin -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button id="adminTabDesign" onclick="switchAdminTab('design')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold pill-radius transition" style="background-color: var(--accent); color: #fff;">Diseño y Marca</button>
+      <button id="adminTabCatalog" onclick="switchAdminTab('catalog')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold pill-radius border transition" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">Catálogo e Imágenes</button>
+      <button id="adminTabOrders" onclick="switchAdminTab('orders')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold pill-radius border transition" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">Pedidos (<span id="adminOrdersCount">0</span>)</button>
+      <button id="adminTabBackup" onclick="switchAdminTab('backup')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold pill-radius border transition" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">Respaldo JSON y PIN</button>
+    </div>
+
+    <!-- TAB 1: DISEÑO Y MARCA EN TIEMPO REAL -->
+    <div id="panelDesign" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 surface-card border p-5 sm:p-6 space-y-5">
+        <h3 class="font-display font-bold text-lg">Identidad, Colores y Estilo Visual</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Nombre del Negocio</label>
+            <input type="text" data-bind="businessName" oninput="updateConfigField('businessName', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Subtítulo / Eslogan</label>
+            <input type="text" data-bind="businessSubtitle" oninput="updateConfigField('businessSubtitle', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">WhatsApp de Ventas (ej. 584120000000)</label>
+            <input type="text" data-bind="whatsappNumber" oninput="updateConfigField('whatsappNumber', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Tasa Referencia BCV (Bs. / USD)</label>
+            <input type="number" step="0.01" min="1" data-bind="bcvRate" oninput="updateConfigField('bcvRate', parseFloat(this.value) || 1)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+        </div>
+
+        <!-- Paleta y Apariencia -->
+        <div class="pt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-4" style="border-color: var(--border-subtle);">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Color de Acento</label>
+            <div class="flex items-center gap-2">
+              <input type="color" data-bind="accentColor" oninput="updateConfigField('accentColor', this.value)" class="w-11 h-10 rounded-lg cursor-pointer border-0 bg-transparent" />
+              <span id="accentHexLabel" class="text-xs font-mono" style="color: var(--text-muted);">#ea580c</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Estilo de Fondo</label>
+            <select data-bind="themePreset" onchange="applyThemePreset(this.value)" class="w-full px-3 py-2.5 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);">
+              <option value="light">Claro Limpio (Slate)</option>
+              <option value="warm">Cálido Arena / Taller</option>
+              <option value="dark">Oscuro Nocturno (Carbón)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Tipografía y Bordes</label>
+            <select data-bind="stylePreset" onchange="applyStylePreset(this.value)" class="w-full px-3 py-2.5 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);">
+              <option value="modern">Moderno Redondeado (Inter)</option>
+              <option value="sport">Deportivo / Técnico (Space Grotesk)</option>
+              <option value="compact">Compacto Preciso</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Textos de Banner y Hero -->
+        <div class="pt-2 border-t space-y-3" style="border-color: var(--border-subtle);">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Cinta Promocional Superior</label>
+            <input type="text" data-bind="promoBanner" oninput="updateConfigField('promoBanner', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Etiqueta Destacada del Hero</label>
+            <input type="text" data-bind="heroTag" oninput="updateConfigField('heroTag', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Título Principal del Hero</label>
+            <input type="text" data-bind="heroTitle" oninput="updateConfigField('heroTitle', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Descripción del Hero</label>
+            <textarea rows="2" data-bind="heroDescription" oninput="updateConfigField('heroDescription', this.value)" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Imagen del Banner Hero -->
+      <div class="lg:col-span-5 surface-card border p-5 sm:p-6 space-y-4">
+        <h3 class="font-display font-bold text-lg">Imagen del Banner Principal</h3>
+        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Sube una foto desde tu teléfono/PC o pega un enlace URL de imagen.</p>
+
+        <div class="h-48 rounded-xl overflow-hidden border flex items-center justify-center" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">
+          <div id="adminHeroPreview" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Subir imagen desde dispositivo</label>
+            <input type="file" accept="image/*" onchange="handleImageUpload(event, (dataUrl) => updateConfigField('heroImage', dataUrl))" class="block w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:cursor-pointer" style="color: var(--text-muted);" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">O pegar URL de imagen</label>
+            <input type="url" data-bind="heroImage" oninput="updateConfigField('heroImage', this.value)" placeholder="https://..." class="w-full px-3 py-2 text-xs border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+
+          <button onclick="updateConfigField('heroImage', '')" class="w-full py-2 text-xs font-semibold border pill-radius transition" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">
+            Usar Ilustración Vectorial por Defecto
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GESTIÓN DE CATÁLOGO E IMÁGENES -->
+    <div id="panelCatalog" class="hidden space-y-6">
+      <!-- Agregar Nuevo Producto -->
+      <div class="surface-card border p-5 sm:p-6 space-y-4">
+        <h3 class="font-display font-bold text-lg">Agregar Nuevo Repuesto o Combo</h3>
+        <form id="addProductForm" onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold mb-1">Nombre del producto</label>
+            <input id="newProdName" type="text" required placeholder="Ej. Aceite 20W50 Mineral 1L" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Categoría</label>
+            <select id="newProdCategory" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);">
+              <option value="Lubricantes">Lubricantes</option>
+              <option value="Frenos">Frenos</option>
+              <option value="Transmisión">Transmisión</option>
+              <option value="Motor y Eléctrico">Motor y Eléctrico</option>
+              <option value="Combos">Combos</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Compatibilidad</label>
+            <input id="newProdCompat" type="text" required placeholder="Bera SBR / Horse / CG" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Precio (USD)</label>
+            <input id="newProdPrice" type="number" step="0.5" min="0.5" required placeholder="8.00" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Stock inicial</label>
+            <input id="newProdStock" type="number" min="0" required placeholder="10" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-6 flex justify-end pt-1">
+            <button type="submit" class="btn-accent px-5 py-2 text-xs sm:text-sm font-semibold">+ Añadir al Catálogo</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de Productos Editables -->
+      <div id="adminProductList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- TAB 3: PEDIDOS RECIBIDOS -->
+    <div id="panelOrders" class="hidden surface-card border p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display font-bold text-lg">Pedidos Registrados en el Navegador</h3>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Cada pedido generado desde el carrito queda guardado aquí para consulta rápida.</p>
+        </div>
+        <button onclick="clearOrdersHistory()" class="px-3.5 py-2 text-xs font-semibold border border-red-200 text-red-600 bg-red-50 pill-radius hover:bg-red-100 transition">Limpiar Historial</button>
+      </div>
+      <div id="adminOrdersList" class="space-y-3"></div>
+    </div>
+
+    <!-- TAB 4: RESPALDO JSON Y SEGURIDAD PIN -->
+    <div id="panelBackup" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="surface-card border p-5 sm:p-6 space-y-4">
+        <h3 class="font-display font-bold text-lg">Exportar / Importar Configuración (JSON)</h3>
+        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Descarga un archivo JSON con tu diseño, imágenes, catálogo y pedidos o pega/carga uno para restaurar.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportStateJson()" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Descargar Respaldo JSON</button>
+          <label class="px-4 py-2 text-xs sm:text-sm font-semibold border pill-radius cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">
+            <span>Cargar Archivo JSON</span>
+            <input type="file" accept="application/json" onchange="importStateJsonFile(event)" class="hidden" />
+          </label>
+        </div>
+        <textarea id="jsonBackupArea" rows="8" placeholder="Aquí puedes ver o pegar un JSON de respaldo..." class="w-full p-3 text-xs font-mono border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);"></textarea>
+        <button onclick="importStateFromTextarea()" class="px-4 py-2 text-xs font-semibold border pill-radius" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">Aplicar JSON del Cuadro</button>
+      </div>
+
+      <div class="surface-card border p-5 sm:p-6 space-y-4">
+        <h3 class="font-display font-bold text-lg">Cambiar PIN de Administrador</h3>
+        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">El PIN por defecto para pruebas es <strong>1234</strong>. Configura tu clave numérica o personal.</p>
+        <div class="space-y-3 max-w-sm">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nuevo PIN de Acceso</label>
+            <input id="newAdminPinInput" type="password" placeholder="Ej. 2026" class="w-full px-3.5 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <button onclick="saveNewAdminPin()" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Actualizar PIN</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRAWER LATERAL DEL CARRITO Y CHECKOUT -->
+  <div id="cartOverlay" onclick="closeCart()" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+  <aside id="cartDrawer" class="hidden fixed top-0 right-0 bottom-0 z-50 w-full max-w-md border-l shadow-2xl flex flex-col" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+    <!-- Cabecera Carrito -->
+    <div class="p-4 sm:p-5 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+      <div>
+        <h3 class="font-display font-bold text-lg">Tu Pedido</h3>
+        <p class="text-xs" style="color: var(--text-muted);">Entrega personalizada en Caracas</p>
+      </div>
+      <button onclick="closeCart()" class="p-2 rounded-xl border" style="border-color: var(--border-subtle);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cuerpo Scrolleable -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+      <!-- Items del carrito -->
+      <div id="cartItemsContainer" class="space-y-3"></div>
+
+      <!-- Formulario de Entrega y Pago -->
+      <div id="checkoutFormBlock" class="hidden space-y-4 pt-3 border-t" style="border-color: var(--border-subtle);">
+        <h4 class="font-display font-bold text-sm uppercase tracking-wider" style="color: var(--text-muted);">Datos de Entrega y Pago</h4>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Tu Nombre</label>
+            <input id="custName" type="text" placeholder="Carlos Mendoza" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Teléfono / WhatsApp</label>
+            <input id="custPhone" type="tel" placeholder="0414-0000000" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Zona / Delivery en Caracas</label>
+          <select id="deliveryZoneSelect" onchange="renderCartSummary()" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);">
+            <option value="ruta_gratis|0">Ruta Base Caracas (Gratis desde $12 / $1,50 menor) — Gratis desde $12</option>
+            <option value="centro_oeste|2">Centro / El Paraíso / La Vega / Caricuao (+$2,00)</option>
+            <option value="este_ccs|2.5">Chacao / Altamira / Los Palos Grandes / Petare (+$2,50)</option>
+            <option value="sureste_ccs|3">El Cafetal / Hatillo / Baruta / Prados del Este (+$3,00)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Punto de Referencia o Moto</label>
+          <input id="custAddress" type="text" placeholder="Ej. Salida Metro Plaza Venezuela / Bera SBR" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Método de Pago</label>
+          <select id="paymentMethodSelect" class="w-full px-3 py-2 text-sm border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);">
+            <option value="Divisas USD (Efectivo)">Divisas USD (Efectivo)</option>
+            <option value="Pago Móvil (Tasa BCV)">Pago Móvil (Tasa BCV)</option>
+            <option value="Zelle">Zelle</option>
+            <option value="Zinli">Zinli</option>
+          </select>
+        </div>
+
+        <!-- Totales -->
+        <div class="p-3.5 rounded-xl space-y-1.5 text-sm" style="background-color: var(--bg-muted);">
+          <div class="flex justify-between">
+            <span style="color: var(--text-muted);">Subtotal repuestos</span>
+            <strong id="cartSubtotalUsd">$0,00</strong>
+          </div>
+          <div class="flex justify-between">
+            <span style="color: var(--text-muted);">Delivery / Envío</span>
+            <strong id="cartDeliveryUsd">$0,00</strong>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t text-base font-bold" style="border-color: var(--border-subtle);">
+            <span>Total USD</span>
+            <span id="cartTotalUsd" style="color: var(--accent);">$0,00</span>
+          </div>
+          <div class="flex justify-between text-xs" style="color: var(--text-muted);">
+            <span>Referencia en Bolívares (BCV)</span>
+            <span id="cartTotalBs">Bs. 0,00</span>
+          </div>
+        </div>
+
+        <!-- Resumen de Pedido Generado -->
+        <div id="generatedOrderBox" class="hidden space-y-2">
+          <label class="block text-xs font-semibold">Pedido Estructurado Listo</label>
+          <textarea id="orderSummaryText" rows="7" readonly class="w-full p-2.5 text-xs font-mono border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyGeneratedOrder()" class="py-2 px-3 text-xs font-semibold border pill-radius transition" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">Copiar Texto</button>
+            <a id="whatsappSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-accent py-2 px-3 text-xs font-semibold text-center flex items-center justify-center gap-1">
+              <span>Enviar WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie del Carrito -->
+    <div id="cartFooter" class="hidden p-4 sm:p-5 border-t" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">
+      <button onclick="generateOrder()" class="w-full btn-accent py-3 text-sm font-bold shadow-sm">
+        Generar Pedido y Registrar
+      </button>
+    </div>
+  </aside>
+
+  <!-- MODAL DE PIN DE ADMINISTRADOR -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="surface-card border w-full max-w-sm p-6 space-y-4 shadow-xl">
+      <div class="space-y-1">
+        <h3 class="font-display font-bold text-lg">Acceso de Administrador</h3>
+        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Ingresa tu PIN para editar el diseño, imágenes, precios y stock. (Por defecto: <strong>1234</strong>)</p>
+      </div>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" required placeholder="Ingresa PIN (1234)" class="w-full px-4 py-2.5 text-center text-base tracking-widest font-bold border pill-radius outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+        <div class="flex gap-2">
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 text-xs sm:text-sm font-semibold border pill-radius" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">Cancelar</button>
+          <button type="submit" class="flex-1 btn-accent py-2.5 text-xs sm:text-sm font-semibold">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ESTADO INICIAL Y PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'motorepuestos_ccs_app_v1';
+    const CATEGORIES = ['Todos', 'Lubricantes', 'Frenos', 'Transmisión', 'Motor y Eléctrico', 'Combos'];
+
+    const DEFAULT_STATE = {
+      adminPin: '1234',
+      config: {
+        businessName: 'MotoRepuestos Caracas',
+        businessSubtitle: 'Repuestos, Lubricantes y Delivery Express',
+        whatsappNumber: '584120000000',
+        bcvRate: 48.50,
+        accentColor: '#ea580c',
+        themePreset: 'light',
+        stylePreset: 'modern',
+        promoBanner: 'Entrega gratis en ruta Caracas (Plaza Venezuela, Sabana Grande, Centro) en compras desde $12 • Pagos en USD, Pago Móvil BCV, Zelle y Zinli',
+        heroTag: 'Despacho rápido en Caracas • Bera, Empire, CG y 4T',
+        heroTitle: 'Repuestos y lubricantes de moto directo a tu ruta sin perder tiempo',
+        heroDescription: 'Aceites 20W50, pastillas y bandas de freno, kits de arrastre 428H, bujías, guayas y combos listos para entrega personalizada en Caracas.',
+        heroImage: ''
+      },
+      products: [
+        { id: 'LUB-01', name: 'Aceite 20W50 Mineral (1L)', category: 'Lubricantes', compat: 'Universal 4T • Trabajo diario', price: 8.00, stock: 12, image: '' },
+        { id: 'LUB-02', name: 'Aceite 20W50 Semisintético (1L)', category: 'Lubricantes', compat: 'Universal 4T • Mayor protección térmica', price: 9.50, stock: 12, image: '' },
+        { id: 'FRE-01', name: 'Pastillas de Freno Delanteras', category: 'Frenos', compat: 'Bera SBR / Socialista / Horse / Owen / CG', price: 6.50, stock: 8, image: '' },
+        { id: 'FRE-02', name: 'Bandas de Freno Traseras', category: 'Frenos', compat: 'Bera SBR / Horse / Owen / CG 150', price: 7.50, stock: 7, image: '' },
+        { id: 'MOT-01', name: 'Bujía D8TC / D8EA', category: 'Motor y Eléctrico', compat: 'Universal 150cc–200cc', price: 3.00, stock: 10, image: '' },
+        { id: 'MOT-02', name: 'Filtro de Gasolina Universal', category: 'Motor y Eléctrico', compat: 'Universal manguera estándar', price: 2.00, stock: 10, image: '' },
+        { id: 'TRA-01', name: 'Kit de Arrastre 428H Completo', category: 'Transmisión', compat: 'Bera SBR / Horse / CG (Piñón, Corona, Cadena)', price: 22.00, stock: 3, image: '' },
+        { id: 'TRA-02', name: 'Gomas de Porta-Corona (Juego)', category: 'Transmisión', compat: 'Bera SBR / Horse / Socialista', price: 4.50, stock: 10, image: '' },
+        { id: 'CAU-01', name: 'Tripa / Cámara 2.75 / 3.00-18', category: 'Transmisión', compat: 'Rin 18 delantero o trasero', price: 7.50, stock: 6, image: '' },
+        { id: 'GUA-01', name: 'Guaya de Clutch (Croche)', category: 'Motor y Eléctrico', compat: 'Bera SBR / Horse / CG', price: 4.50, stock: 5, image: '' },
+        { id: 'GUA-02', name: 'Guaya de Acelerador', category: 'Motor y Eléctrico', compat: 'Bera SBR / Horse / CG', price: 4.50, stock: 5, image: '' },
+        { id: 'ELE-01', name: 'Bombillo LED H4 / BA20D', category: 'Motor y Eléctrico', compat: 'Faro principal universal alta/baja', price: 7.00, stock: 5, image: '' },
+        { id: 'CMB-01', name: 'Combo Cambio de Aceite Express', category: 'Combos', compat: '1L Aceite 20W50 + Bujía D8TC + Filtro Gasolina', price: 12.00, stock: 8, image: '' },
+        { id: 'CMB-02', name: 'Combo Frenos Seguro', category: 'Combos', compat: 'Pastillas Delanteras + Bandas Traseras', price: 13.00, stock: 6, image: '' }
+      ],
+      orders: []
+    };
+
+    let appState = loadAppState();
+    let activeCategory = 'Todos';
+    let cart = [];
+    let isAdminUnlocked = false;
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          adminPin: parsed.adminPin || DEFAULT_STATE.adminPin,
+          config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+          products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : structuredClone(DEFAULT_STATE.products),
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      } catch (err) {
+        console.error('Error leyendo localStorage:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error guardando en localStorage:', err);
+        showToast('Aviso: espacio de almacenamiento lleno o restringido', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 2. ESTILOS DINÁMICOS Y RENDERIZADO GENERAL
+    // =========================================================================
+    function applyVisualTheme() {
+      const root = document.documentElement;
+      const { accentColor, themePreset, stylePreset } = appState.config;
+
+      root.style.setProperty('--accent', accentColor);
+      root.style.setProperty('--accent-hover', shadeHex(accentColor, -14));
+      root.style.setProperty('--accent-soft', hexToRgba(accentColor, 0.13));
+
+      if (themePreset === 'dark') {
+        root.style.setProperty('--bg-page', '#0b1120');
+        root.style.setProperty('--bg-surface', '#111827');
+        root.style.setProperty('--bg-muted', '#1e293b');
+        root.style.setProperty('--text-main', '#f8fafc');
+        root.style.setProperty('--text-muted', '#94a3b8');
+        root.style.setProperty('--border-subtle', '#263349');
+      } else if (themePreset === 'warm') {
+        root.style.setProperty('--bg-page', '#faf6f0');
+        root.style.setProperty('--bg-surface', '#ffffff');
+        root.style.setProperty('--bg-muted', '#f3ece0');
+        root.style.setProperty('--text-main', '#1c1917');
+        root.style.setProperty('--text-muted', '#57534e');
+        root.style.setProperty('--border-subtle', '#e7dec8');
+      } else {
+        root.style.setProperty('--bg-page', '#f8fafc');
+        root.style.setProperty('--bg-surface', '#ffffff');
+        root.style.setProperty('--bg-muted', '#f1f5f9');
+        root.style.setProperty('--text-main', '#0f172a');
+        root.style.setProperty('--text-muted', '#475569');
+        root.style.setProperty('--border-subtle', '#e2e8f0');
+      }
+
+      if (stylePreset === 'sport') {
+        root.style.setProperty('--radius-card', '12px');
+        root.style.setProperty('--radius-btn', '8px');
+        root.style.setProperty('--font-sans', "'Space Grotesk', 'Inter', sans-serif");
+      } else if (stylePreset === 'compact') {
+        root.style.setProperty('--radius-card', '10px');
+        root.style.setProperty('--radius-btn', '8px');
+        root.style.setProperty('--font-sans', "'Inter', system-ui, sans-serif");
+      } else {
+        root.style.setProperty('--radius-card', '16px');
+        root.style.setProperty('--radius-btn', '12px');
+        root.style.setProperty('--font-sans', "'Inter', system-ui, sans-serif");
+      }
+
+      // Actualizar textos visibles
+      document.title = `${appState.config.businessName} | Repuestos y Delivery`;
+      document.getElementById('headerTitle').textContent = appState.config.businessName;
+      document.getElementById('headerSubtitle').textContent = appState.config.businessSubtitle;
+      document.getElementById('promoBannerText').textContent = appState.config.promoBanner;
+      document.getElementById('heroTag').textContent = appState.config.heroTag;
+      document.getElementById('heroTitle').textContent = appState.config.heroTitle;
+      document.getElementById('heroDescription').textContent = appState.config.heroDescription;
+      document.getElementById('displayBcvRate').textContent = `${formatNumber(appState.config.bcvRate)} Bs/$`;
+      document.getElementById('accentHexLabel').textContent = accentColor.toLowerCase();
+
+      // Imagen del Hero
+      renderHeroMedia();
+
+      // Sincronizar inputs del panel admin
+      document.querySelectorAll('[data-bind]').forEach((el) => {
+        const key = el.getAttribute('data-bind');
+        if (document.activeElement !== el && appState.config[key] !== undefined) {
+          el.value = appState.config[key];
+        }
+      });
+    }
+
+    function renderHeroMedia() {
+      const container = document.getElementById('heroVisualContainer');
+      const adminPreview = document.getElementById('adminHeroPreview');
+      const imgUrl = (appState.config.heroImage || '').trim();
+
+      const markup = imgUrl
+        ? `<img src="${escapeAttr(imgUrl)}" alt="Banner de repuestos" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full items-center justify-center p-6">${defaultHeroSvg()}</div>`
+        : `<div class="w-full h-full flex items-center justify-center p-6">${defaultHeroSvg()}</div>`;
+
+      container.innerHTML = markup;
+      if (adminPreview) adminPreview.innerHTML = markup;
+    }
+
+    function defaultHeroSvg() {
+      return `
+        <svg class="w-full max-w-[260px] h-44" viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="24" width="240" height="132" rx="20" fill="currentColor" style="color: var(--bg-surface); opacity: 0.75;" />
+          <circle cx="95" cy="116" r="28" stroke="currentColor" stroke-width="8" style="color: var(--accent);" />
+          <circle cx="95" cy="116" r="8" fill="currentColor" style="color: var(--text-main);" />
+          <circle cx="195" cy="116" r="28" stroke="currentColor" stroke-width="8" style="color: var(--accent);" />
+          <circle cx="195" cy="116" r="8" fill="currentColor" style="color: var(--text-main);" />
+          <path d="M95 116L136 74H178L195 116" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-main);" />
+          <path d="M136 74L126 52H106" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);" />
+          <rect x="165" y="42" width="68" height="22" rx="11" fill="currentColor" style="color: var(--accent);" />
+          <text x="199" y="57" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="Inter, sans-serif">CCS EXPRESS</text>
+        </svg>
+      `;
+    }
+
+    function defaultProductSvg(category) {
+      const icons = {
+        Lubricantes: `<path d="M10 4h6v4l3 3v9a2 2 0 01-2 2H9a2 2 0 01-2-2v-9l3-3V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+        Frenos: `<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/><path d="M8 9a5 5 0 018 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>`,
+        Transmisión: `<circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>`,
+        'Motor y Eléctrico': `<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+        Combos: `<path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`
+      };
+      const path = icons[category] || icons['Motor y Eléctrico'];
+      return `
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center" style="background-color: var(--accent-soft); color: var(--accent);">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24">${path}</svg>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. CATÁLOGO, FILTROS Y CARRITO
+    // =========================================================================
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = cat === activeCategory;
+        return `
+          <button onclick="selectCategory('${escapeAttr(cat)}')" class="px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap pill-radius border transition" style="${
+            active
+              ? 'background-color: var(--accent); color: #ffffff; border-color: var(--accent);'
+              : 'background-color: var(--bg-surface); color: var(--text-main); border-color: var(--border-subtle);'
+          }">${escapeHtml(cat)}</button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      activeCategory = 'Todos';
+      document.getElementById('searchInput').value = '';
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = appState.products.filter((p) => {
+        const matchesCat = activeCategory === 'Todos' || p.category === activeCategory;
+        const matchesQuery =
+          !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.compat.toLowerCase().includes(query) ||
+          p.category.toLowerCase().includes(query) ||
+          p.id.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById('productGrid');
+      const emptyState = document.getElementById('emptyCatalogState');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((prod) => {
+        const inCartQty = getCartQty(prod.id);
+        const availableStock = Math.max(0, prod.stock - inCartQty);
+        const outOfStock = availableStock <= 0;
+        const bsPrice = prod.price * appState.config.bcvRate;
+
+        const mediaHtml = prod.image
+          ? `<img src="${escapeAttr(prod.image)}" alt="${escapeAttr(prod.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full items-center justify-center">${defaultProductSvg(prod.category)}</div>`
+          : `<div class="w-full h-full flex flex-col items-center justify-center gap-1.5">${defaultProductSvg(prod.category)}<span class="text-[11px] font-medium" style="color: var(--text-muted);">${escapeHtml(prod.category)}</span></div>`;
+
+        return `
+          <article class="surface-card border overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-40 w-full relative overflow-hidden" style="background-color: var(--bg-muted);">
+                ${mediaHtml}
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">${escapeHtml(prod.category)}</span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                  outOfStock
+                    ? 'bg-red-100 text-red-700'
+                    : availableStock <= 3
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-emerald-100 text-emerald-800'
+                }">${outOfStock ? 'Agotado' : `Stock: ${availableStock}`}</span>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <h4 class="font-display font-bold text-base leading-snug">${escapeHtml(prod.name)}</h4>
+                <p class="text-xs line-clamp-2" style="color: var(--text-muted);">${escapeHtml(prod.compat)}</p>
+              </div>
+            </div>
+
+            <div class="p-4 pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+              <div>
+                <p class="font-display font-bold text-lg leading-none" style="color: var(--accent);">$${formatNumber(prod.price)}</p>
+                <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Bs. ${formatNumber(bsPrice)}</p>
+              </div>
+
+              <button ${outOfStock ? 'disabled' : ''} onclick="addToCart('${escapeAttr(prod.id)}')" class="btn-accent px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 ${
+                outOfStock ? 'opacity-45 cursor-not-allowed' : ''
+              }">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>${outOfStock ? 'Sin stock' : 'Añadir'}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getCartQty(productId) {
+      const found = cart.find((item) => item.id === productId);
+      return found ? found.qty : 0;
+    }
+
+    function addToCart(productId) {
+      const prod = appState.products.find((p) => p.id === productId);
+      if (!prod) return;
+      const currentQty = getCartQty(productId);
+      if (currentQty >= prod.stock) {
+        showToast('No hay más unidades disponibles de este repuesto', 'error');
+        return;
+      }
+      if (currentQty > 0) {
+        cart = cart.map((item) => (item.id === productId ? { ...item, qty: item.qty + 1 } : item));
+      } else {
+        cart.push({ id: prod.id, qty: 1 });
+      }
+      updateCartBadge();
+      renderCatalog();
+      renderCartDrawer();
+      showToast(`Añadido: ${prod.name}`, 'success');
+    }
+
+    function changeCartQty(productId, delta) {
+      const prod = appState.products.find((p) => p.id === productId);
+      const item = cart.find((c) => c.id === productId);
+      if (!item || !prod) return;
+
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart = cart.filter((c) => c.id !== productId);
+      } else if (nextQty > prod.stock) {
+        showToast(`Solo quedan ${prod.stock} unidades en stock`, 'error');
+        return;
+      } else {
+        item.qty = nextQty;
+      }
+      updateCartBadge();
+      renderCatalog();
+      renderCartDrawer();
+    }
+
+    function updateCartBadge() {
+      const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+      document.getElementById('cartCountBadge').textContent = totalItems;
+    }
+
+    function openCart() {
+      renderCartDrawer();
+      document.getElementById('cartOverlay').classList.remove('hidden');
+      document.getElementById('cartDrawer').classList.remove('hidden');
+    }
+
+    function closeCart() {
+      document.getElementById('cartOverlay').classList.add('hidden');
+      document.getElementById('cartDrawer').classList.add('hidden');
+    }
+
+    function calculateDeliveryFee(subtotal) {
+      if (!cart.length) return 0;
+      const zoneVal = document.getElementById('deliveryZoneSelect').value;
+      const [zoneKey, feeStr] = zoneVal.split('|');
+      const baseFee = parseFloat(feeStr) || 0;
+      if (zoneKey === 'ruta_gratis') {
+        return subtotal >= 12 ? 0 : 1.5;
+      }
+      return baseFee;
+    }
+
+    function renderCartDrawer() {
+      const container = document.getElementById('cartItemsContainer');
+      const formBlock = document.getElementById('checkoutFormBlock');
+      const footer = document.getElementById('cartFooter');
+
+      if (!cart.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 space-y-2">
+            <p class="font-semibold text-sm">Tu carrito está vacío</p>
+            <p class="text-xs" style="color: var(--text-muted);">Agrega lubricantes, frenos, kits o combos desde el catálogo.</p>
+          </div>
+        `;
+        formBlock.classList.add('hidden');
+        footer.classList.add('hidden');
+        document.getElementById('generatedOrderBox').classList.add('hidden');
+        return;
+      }
+
+      formBlock.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      container.innerHTML = cart.map((item) => {
+        const prod = appState.products.find((p) => p.id === item.id);
+        if (!prod) return '';
+        const lineTotal = prod.price * item.qty;
+        return `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-3" style="border-color: var(--border-subtle); background-color: var(--bg-page);">
+            <div class="min-w-0">
+              <p class="font-semibold text-xs sm:text-sm truncate">${escapeHtml(prod.name)}</p>
+              <p class="text-xs" style="color: var(--text-muted);">$${formatNumber(prod.price)} c/u • Subtotal: <strong>$${formatNumber(lineTotal)}</strong></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="changeCartQty('${escapeAttr(item.id)}', -1)" class="w-7 h-7 rounded-lg border font-bold text-xs" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">-</button>
+              <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
+              <button onclick="changeCartQty('${escapeAttr(item.id)}', 1)" class="w-7 h-7 rounded-lg border font-bold text-xs" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderCartSummary();
+    }
+
+    function renderCartSummary() {
+      const subtotal = cart.reduce((sum, item) => {
+        const prod = appState.products.find((p) => p.id === item.id);
+        return sum + (prod ? prod.price * item.qty : 0);
+      }, 0);
+
+      const delivery = calculateDeliveryFee(subtotal);
+      const totalUsd = subtotal + delivery;
+      const totalBs = totalUsd * appState.config.bcvRate;
+
+      document.getElementById('cartSubtotalUsd').textContent = `$${formatNumber(subtotal)}`;
+      document.getElementById('cartDeliveryUsd').textContent = delivery === 0 ? 'GRATIS' : `$${formatNumber(delivery)}`;
+      document.getElementById('cartTotalUsd').textContent = `$${formatNumber(totalUsd)}`;
+      document.getElementById('cartTotalBs').textContent = `Bs. ${formatNumber(totalBs)}`;
+    }
+
+    function generateOrder() {
+      if (!cart.length) return;
+
+      const custName = (document.getElementById('custName').value || '').trim() || 'Cliente Caracas';
+      const custPhone = (document.getElementById('custPhone').value || '').trim() || 'No indicado';
+      const custAddress = (document.getElementById('custAddress').value || '').trim() || 'Por coordinar';
+      const zoneSelect = document.getElementById('deliveryZoneSelect');
+      const zoneLabel = zoneSelect.options[zoneSelect.selectedIndex].text;
+      const paymentMethod = document.getElementById('paymentMethodSelect').value;
+
+      const lines = [];
+      let subtotal = 0;
+
+      cart.forEach((item) => {
+        const prod = appState.products.find((p) => p.id === item.id);
+        if (!prod) return;
+        const lineSub = prod.price * item.qty;
+        subtotal += lineSub;
+        lines.push(`• ${item.qty}x ${prod.name} ($${formatNumber(lineSub)})`);
+      });
+
+      const delivery = calculateDeliveryFee(subtotal);
+      const totalUsd = subtotal + delivery;
+      const totalBs = totalUsd * appState.config.bcvRate;
+
+      const summaryText = [
+        `PEDIDO - ${appState.config.businessName.toUpperCase()}`,
+        `Cliente: ${custName} (${custPhone})`,
+        `Zona: ${zoneLabel}`,
+        `Referencia/Moto: ${custAddress}`,
+        `Pago: ${paymentMethod}`,
+        `------------------------------`,
+        ...lines,
+        `------------------------------`,
+        `Subtotal: $${formatNumber(subtotal)}`,
+        `Delivery: ${delivery === 0 ? 'GRATIS' : '$' + formatNumber(delivery)}`,
+        `TOTAL USD: $${formatNumber(totalUsd)}`,
+        `REF. BCV (${formatNumber(appState.config.bcvRate)}): Bs. ${formatNumber(totalBs)}`
+      ].join('\n');
+
+      // Guardar pedido en historial local
+      const orderRecord = {
+        id: 'PED-' + Date.now().toString().slice(-5),
+        date: new Date().toLocaleString('es-VE'),
+        customer: custName,
+        phone: custPhone,
+        zone: zoneLabel,
+        address: custAddress,
+        payment: paymentMethod,
+        totalUsd,
+        totalBs,
+        summaryText
+      };
+      appState.orders.unshift(orderRecord);
+      saveAppState();
+      renderAdminOrders();
+
+      // Mostrar texto y enlace WhatsApp
+      document.getElementById('orderSummaryText').value = summaryText;
+      document.getElementById('generatedOrderBox').classList.remove('hidden');
+
+      const cleanPhone = (appState.config.whatsappNumber || '').replace(/\D/g, '');
+      const waBase = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/';
+      document.getElementById('whatsappSendLink').href = `${waBase}?text=${encodeURIComponent(summaryText)}`;
+
+      showToast('Pedido generado y guardado en historial', 'success');
+    }
+
+    function copyGeneratedOrder() {
+      const textarea = document.getElementById('orderSummaryText');
+      textarea.select();
+      document.execCommand('copy');
+      showToast('Pedido copiado al portapapeles', 'success');
+    }
+
+    // =========================================================================
+    // 4. PANEL DE ADMINISTRADOR Y PIN
+    // =========================================================================
+    function handleAdminButtonClick() {
+      if (isAdminUnlocked) {
+        switchView('admin');
+      } else {
+        openPinModal();
+      }
+    }
+
+    function openPinModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === appState.adminPin) {
+        isAdminUnlocked = true;
+        closePinModal();
+        updateAdminLockUI();
+        switchView('admin');
+        showToast('Acceso de administrador concedido', 'success');
+      } else {
+        showToast('PIN incorrecto (por defecto es 1234)', 'error');
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminUnlocked = false;
+      updateAdminLockUI();
+      switchView('store');
+      showToast('Sesión de administrador bloqueada', 'info');
+    }
+
+    function updateAdminLockUI() {
+      document.getElementById('adminBtnLabel').textContent = isAdminUnlocked ? 'Panel Admin' : 'Admin';
+    }
+
+    function switchView(viewName) {
+      const storeEl = document.getElementById('storeView');
+      const adminEl = document.getElementById('adminView');
+
+      if (viewName === 'admin') {
+        if (!isAdminUnlocked) {
+          openPinModal();
+          return;
+        }
+        storeEl.classList.add('hidden');
+        adminEl.classList.remove('hidden');
+        renderAdminProducts();
+        renderAdminOrders();
+      } else {
+        adminEl.classList.add('hidden');
+        storeEl.classList.remove('hidden');
+        renderCatalog();
+      }
+    }
+
+    function switchAdminTab(tabName) {
+      const tabs = ['design', 'catalog', 'orders', 'backup'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById('adminTab' + capitalize(t));
+        const panel = document.getElementById('panel' + capitalize(t));
+        const isCurrent = t === tabName;
+        panel.classList.toggle('hidden', !isCurrent);
+        if (isCurrent) {
+          btn.style.backgroundColor = 'var(--accent)';
+          btn.style.color = '#ffffff';
+          btn.style.borderColor = 'var(--accent)';
+        } else {
+          btn.style.backgroundColor = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-main)';
+          btn.style.borderColor = 'var(--border-subtle)';
+        }
+      });
+    }
+
+    function updateConfigField(field, value) {
+      appState.config[field] = value;
+      saveAppState();
+      applyVisualTheme();
+      renderCatalog();
+      renderCartSummary();
+    }
+
+    function applyThemePreset(preset) {
+      appState.config.themePreset = preset;
+      saveAppState();
+      applyVisualTheme();
+    }
+
+    function applyStylePreset(preset) {
+      appState.config.stylePreset = preset;
+      saveAppState();
+      applyVisualTheme();
+    }
+
+    function handleImageUpload(event, onDone) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 1500000) {
+        showToast('Imagen muy pesada; usa una de menos de 1.5 MB o una URL', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        onDone(reader.result);
+        showToast('Imagen cargada y guardada', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Gestión de Productos en Admin
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('newProdName').value.trim();
+      const category = document.getElementById('newProdCategory').value;
+      const compat = document.getElementById('newProdCompat').value.trim();
+      const price = parseFloat(document.getElementById('newProdPrice').value) || 1;
+      const stock = parseInt(document.getElementById('newProdStock').value, 10) || 0;
+
+      const prefix = category.slice(0, 3).toUpperCase();
+      const id = `${prefix}-${Math.floor(100 + Math.random() * 900)}`;
+
+      appState.products.unshift({ id, name, category, compat, price, stock, image: '' });
+      saveAppState();
+      e.target.reset();
+      renderAdminProducts();
+      renderCatalog();
+      showToast('Producto añadido al catálogo', 'success');
+    }
+
+    function updateProductField(id, field, value) {
+      const prod = appState.products.find((p) => p.id === id);
+      if (!prod) return;
+      prod[field] = value;
+      saveAppState();
+      renderCatalog();
+      renderCartDrawer();
+    }
+
+    function deleteProduct(id) {
+      appState.products = appState.products.filter((p) => p.id !== id);
+      cart = cart.filter((c) => c.id !== id);
+      saveAppState();
+      renderAdminProducts();
+      renderCatalog();
+      updateCartBadge();
+      showToast('Producto eliminado', 'info');
+    }
+
+    function renderAdminProducts() {
+      const container = document.getElementById('adminProductList');
+      container.innerHTML = appState.products.map((prod) => `
+        <div class="surface-card border p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">
+                ${
+                  prod.image
+                    ? `<img src="${escapeAttr(prod.image)}" alt="" class="w-full h-full object-cover" />`
+                    : `<span class="text-[10px] font-bold" style="color: var(--text-muted);">${escapeHtml(prod.id)}</span>`
+                }
+              </div>
+              <div class="min-w-0 flex-1">
+                <input type="text" value="${escapeAttr(prod.name)}" onchange="updateProductField('${escapeAttr(prod.id)}', 'name', this.value)" class="w-full font-bold text-sm bg-transparent border-b outline-none pb-0.5" style="border-color: var(--border-subtle);" />
+                <input type="text" value="${escapeAttr(prod.compat)}" onchange="updateProductField('${escapeAttr(prod.id)}', 'compat', this.value)" class="w-full text-xs bg-transparent outline-none mt-1" style="color: var(--text-muted);" />
+              </div>
+            </div>
+            <button onclick="deleteProduct('${escapeAttr(prod.id)}')" class="text-xs font-semibold text-red-600 hover:underline shrink-0">Eliminar</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5" style="color: var(--text-muted);">Categoría</label>
+              <select onchange="updateProductField('${escapeAttr(prod.id)}', 'category', this.value)" class="w-full px-2 py-1.5 text-xs border rounded-lg outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);">
+                ${CATEGORIES.filter((c) => c !== 'Todos').map((c) => `<option value="${escapeAttr(c)}" ${prod.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5" style="color: var(--text-muted);">Precio USD</label>
+              <input type="number" step="0.5" min="0" value="${prod.price}" onchange="updateProductField('${escapeAttr(prod.id)}', 'price', parseFloat(this.value) || 0)" class="w-full px-2 py-1.5 text-xs border rounded-lg outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5" style="color: var(--text-muted);">Stock</label>
+              <input type="number" min="0" value="${prod.stock}" onchange="updateProductField('${escapeAttr(prod.id)}', 'stock', parseInt(this.value, 10) || 0)" class="w-full px-2 py-1.5 text-xs border rounded-lg outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <input type="url" value="${escapeAttr(prod.image || '')}" onchange="updateProductField('${escapeAttr(prod.id)}', 'image', this.value); renderAdminProducts();" placeholder="URL de imagen..." class="w-full px-2.5 py-1.5 text-xs border rounded-lg outline-none" style="background-color: var(--bg-page); border-color: var(--border-subtle);" />
+            <label class="px-2.5 py-1.5 text-xs font-semibold border rounded-lg text-center cursor-pointer truncate" style="border-color: var(--border-subtle); background-color: var(--bg-muted);">
+              <span>Subir foto desde equipo</span>
+              <input type="file" accept="image/*" onchange="handleImageUpload(event, (url) => { updateProductField('${escapeAttr(prod.id)}', 'image', url); renderAdminProducts(); })" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Pedidos en Admin
+    function renderAdminOrders() {
+      document.getElementById('adminOrdersCount').textContent = appState.orders.length;
+      const container = document.getElementById('adminOrdersList');
+      if (!appState.orders.length) {
+        container.innerHTML = `<p class="text-sm py-4" style="color: var(--text-muted);">Aún no hay pedidos registrados en este navegador.</p>`;
+        return;
+      }
+
+      container.innerHTML = appState.orders.map((ord) => `
+        <div class="p-4 rounded-xl border space-y-2" style="border-color: var(--border-subtle); background-color: var(--bg-page);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="text-sm">${escapeHtml(ord.id)}</strong> • <span class="text-xs" style="color: var(--text-muted);">${escapeHtml(ord.date)}</span>
+            </div>
+            <div class="text-sm font-bold" style="color: var(--accent);">$${formatNumber(ord.totalUsd)} (Bs. ${formatNumber(ord.totalBs)})</div>
+          </div>
+          <p class="text-xs"><strong>Cliente:</strong> ${escapeHtml(ord.customer)} (${escapeHtml(ord.phone)}) • <strong>Pago:</strong> ${escapeHtml(ord.payment)}</p>
+          <p class="text-xs" style="color: var(--text-muted);"><strong>Zona:</strong> ${escapeHtml(ord.zone)} — ${escapeHtml(ord.address)}</p>
+          <pre class="text-[11px] p-2.5 rounded-lg overflow-x-auto whitespace-pre-wrap" style="background-color: var(--bg-muted);">${escapeHtml(ord.summaryText)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function clearOrdersHistory() {
+      appState.orders = [];
+      saveAppState();
+      renderAdminOrders();
+      showToast('Historial de pedidos limpiado', 'info');
+    }
+
+    // Respaldo JSON y PIN
+    function exportStateJson() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      document.getElementById('jsonBackupArea').value = jsonStr;
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo-motorepuestos-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado', 'success');
+    }
+
+    function importStateJsonFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('jsonBackupArea').value = reader.result;
+        importStateFromTextarea();
+      };
+      reader.readAsText(file);
+    }
+
+    function importStateFromTextarea() {
+      const raw = document.getElementById('jsonBackupArea').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.products)) {
+          throw new Error('Estructura inválida');
+        }
+        appState = {
+          adminPin: parsed.adminPin || appState.adminPin,
+          config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+          products: parsed.products,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+        saveAppState();
+        applyVisualTheme();
+        renderCategoryFilters();
+        renderCatalog();
+        renderAdminProducts();
+        renderAdminOrders();
+        showToast('Configuración y catálogo restaurados desde JSON', 'success');
+      } catch (err) {
+        showToast('JSON inválido: verifica el formato antes de importar', 'error');
+      }
+    }
+
+    function saveNewAdminPin() {
+      const pin = document.getElementById('newAdminPinInput').value.trim();
+      if (pin.length < 4) {
+        showToast('Usa un PIN de al menos 4 caracteres', 'error');
+        return;
+      }
+      appState.adminPin = pin;
+      saveAppState();
+      document.getElementById('newAdminPinInput').value = '';
+      showToast('PIN de administrador actualizado', 'success');
+    }
+
+    function resetAllDefaults() {
+      appState = structuredClone(DEFAULT_STATE);
+      cart = [];
+      saveAppState();
+      applyVisualTheme();
+      renderCategoryFilters();
+      renderCatalog();
+      renderAdminProducts();
+      renderAdminOrders();
+      updateCartBadge();
+      showToast('Valores predeterminados restaurados', 'info');
+    }
+
+    // =========================================================================
+    // 5. UTILIDADES Y TOASTS
+    // =========================================================================
+    function toggleHostingGuide() {
+      const box = document.getElementById('hostingGuideDetails');
+      const label = document.getElementById('hostingGuideBtnText');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      label.textContent = isHidden ? 'Ocultar pasos' : 'Ver pasos rápidos';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg pointer-events-auto transition ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function formatNumber(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || '#ea580c').replace('#', '');
+      if (clean.length !== 6) return `rgba(234, 88, 12, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function shadeHex(hex, amount) {
+      const clean = (hex || '#ea580c').replace('#', '');
+      if (clean.length !== 6) return '#c2410c';
+      const clamp = (n) => Math.max(0, Math.min(255, n));
+      const r = clamp(parseInt(clean.slice(0, 2), 16) + amount);
+      const g = clamp(parseInt(clean.slice(2, 4), 16) + amount);
+      const b = clamp(parseInt(clean.slice(4, 6), 16) + amount);
+      return `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+    }
+
+    // Inicialización de la aplicación
+    (function init() {
+      applyVisualTheme();
+      renderCategoryFilters();
+      renderCatalog();
+      updateCartBadge();
+      renderAdminOrders();
+    })();
+  </script>
+</body>
+</html>
